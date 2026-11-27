@@ -7,4 +7,4 @@ Site de vendas: projetos 3D navegáveis a partir da planta da casa.
 - `casa/scene.bin` — dados do 3D (gzip).
 - `fotos/` — imagens da vitrine (troca a cada 3 s).
 - WhatsApp: constante `WHATSAPP` no fim do `index.html` (55 + DDD + número).
-- Hospedagem estática, sem build (Netlify: 3d-site-claude).
+- Hospedagem estática, sem build (Netlify: plantavida3d.netlify.app).
