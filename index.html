@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planta Viva 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confiante e direto, como um corretor bom que mostra a casa pronta.
+   IDEA: a folha da planta baixa que vira casa de verdade (traço azul de planta + casa clara).
+   PICTURE: o 3D navegável no topo, que a pessoa gira, troca o piso e acende as luzes.
+   COLOUR/TYPE: gelo e cimento da obra, azul de planta como acento; Familjen Grotesk + Manrope.
+   LAYOUT: topo com 3D grande, faixa de confiança, passos, diferencial, pagamento, pedido, dúvidas. */
+:root{color-scheme:light dark;--bg:light-dark(#EDECE7,#121415);--card:light-dark(#F8F7F3,#1B1E20);--ink:light-dark(#1E1D1B,#ECEBE6);--mute:light-dark(#66635D,#A6A39C);--line:light-dark(#D8D6CF,#2C3033);--acc:light-dark(#2350E6,#7C9BFF);--accInk:light-dark(#fff,#0E1430);--zap:light-dark(#127A4B,#4FD39A);--zapInk:light-dark(#fff,#062016);--plan:light-dark(rgba(35,80,230,.10),rgba(124,155,255,.10))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Familjen Grotesk',Manrope,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5.4vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:19px;line-height:1.2}
+p{margin:0}a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font:700 16px Manrope,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.btn.zap{background:var(--zap);color:var(--zapInk)}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font:700 19px 'Familjen Grotesk',sans-serif;text-decoration:none;margin-right:auto}
+.logo svg{flex:none}
+.nav .links{display:flex;gap:18px;font-weight:600;font-size:15px}.nav .links a{text-decoration:none;color:var(--mute)}.nav .links a:hover{color:var(--ink)}
+.nav .btn{min-height:42px;padding:0 16px;font-size:15px}
+@media(max-width:820px){.nav .links{display:none}}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,44px);align-items:center;padding-top:clamp(24px,4vw,56px)}
+.hero .lead{font-size:18px;color:var(--mute);margin:18px 0 26px;max-width:34em}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:10px}
+.tag{display:inline-block;font-weight:700;font-size:14px;color:var(--acc);background:var(--plan);padding:6px 12px;border-radius:999px;margin-bottom:16px}
+.stage{position:relative;height:clamp(380px,52vw,560px);border-radius:22px;overflow:hidden;background:linear-gradient(180deg,light-dark(#DCE3EE,#1A2230),light-dark(#E8E6E0,#15181A));border:1px solid var(--line)}
+.stage::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--plan) 1px,transparent 1px),linear-gradient(90deg,var(--plan) 1px,transparent 1px);background-size:28px 28px;pointer-events:none}
+/* noite */
+.stage.night{background:linear-gradient(180deg,#0B1222,#1B2030)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+.ov{position:absolute;left:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}.ov>*{pointer-events:auto}
+.ov.top{top:12px;justify-content:space-between}.ov.bot{bottom:12px}
+.chip{border:0;background:light-dark(rgba(255,255,255,.94),rgba(27,30,32,.94));color:var(--ink);font:600 14px Manrope,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.14);cursor:pointer}
+.chip.on{background:var(--acc);color:var(--accInk)}
+.rooms{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;width:100%}.rooms::-webkit-scrollbar{display:none}.rooms .chip{flex:none}
+.hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,20,.72);color:#fff;font-size:14px;padding:10px 14px;border-radius:12px;pointer-events:none;transition:opacity .6s;text-align:center}
+.fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--mute)}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+/* trust strip */
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
+.strip div{background:var(--bg);padding:18px max(2vw,14px);font-weight:600;font-size:15px}
+.strip b{display:block;font:700 19px 'Familjen Grotesk',sans-serif;color:var(--acc);margin-bottom:2px}
+@media(max-width:760px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* steps */
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:28px}.head p{color:var(--mute);max-width:32em}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.step .n{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--plan);color:var(--acc);font:700 18px 'Familjen Grotesk',sans-serif;margin-bottom:14px}
+.step p{color:var(--mute);margin-top:8px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+/* diferencial */
+.diff{background:var(--ink);color:var(--bg)}
+.diff .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.diff p{color:color-mix(in srgb,var(--bg) 78%,transparent);margin-top:14px;font-size:17px}
+.swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sw{border:2px solid transparent;border-radius:16px;padding:10px;background:color-mix(in srgb,var(--bg) 8%,transparent);color:inherit;cursor:pointer;text-align:left;font:600 14px Manrope,sans-serif}
+.sw.on{border-color:var(--acc)}
+.sw i{display:block;aspect-ratio:1;border-radius:10px;margin-bottom:8px}
+.sw small{display:block;font-weight:500;opacity:.7}
+.diff ul{margin:18px 0 0;padding:0;list-style:none}.diff li{padding:10px 0;border-top:1px solid color-mix(in srgb,var(--bg) 18%,transparent)}
+@media(max-width:820px){.diff .grid{grid-template-columns:minmax(0,1fr)}}
+/* entrega + público */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card ul{margin:12px 0 0;padding:0;list-style:none}.card li{padding:9px 0 9px 30px;border-top:1px solid var(--line);position:relative}
+.card li::before{content:"";position:absolute;left:4px;top:15px;width:12px;height:7px;border-left:2.5px solid var(--acc);border-bottom:2.5px solid var(--acc);transform:rotate(-45deg)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+/* pagamento */
+.pay{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center}
+.pay .methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.pay .m{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-weight:700}
+.pay .m small{display:block;font-weight:500;color:var(--mute);font-size:13.5px;margin-top:2px}
+.shield{background:var(--plan);border-radius:22px;padding:26px}
+.shield ol{margin:14px 0 0;padding-left:20px}.shield li{padding:5px 0}
+@media(max-width:820px){.pay{grid-template-columns:minmax(0,1fr)}}
+/* formulário */
+.order{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px)}
+.order .intro p{color:var(--mute);margin-top:12px}
+form{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,28px);display:grid;gap:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+label{display:grid;gap:6px;font-weight:600;font-size:14px}
+input,select,textarea{font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px;min-height:48px;width:100%}
+textarea{min-height:96px;resize:vertical}
+.note{font-size:13.5px;color:var(--mute)}
+@media(max-width:820px){.order{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr)}}
+/* faq */
+details{border-top:1px solid var(--line);padding:16px 0}details:last-child{border-bottom:1px solid var(--line)}
+summary{font:700 18px 'Familjen Grotesk',sans-serif;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";color:var(--acc);font-size:24px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--mute);margin-top:10px;max-width:60em}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+.float{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+@media(min-width:821px){.float{display:none}}
+</style>
+</head>
+<body>
+<header><nav class="nav">
+ <a class="logo" href="#topo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="7" fill="var(--acc)"/><path d="M8 20V13l7-5 7 5v7H8z" fill="none" stroke="var(--accInk)" stroke-width="2.2" stroke-linejoin="round"/><path d="M13 20v-4h4v4" fill="none" stroke="var(--accInk)" stroke-width="2.2"/></svg>Planta Viva 3D</a>
+ <div class="links"><a href="#como">Como funciona</a><a href="#pisos">Acabamentos</a><a href="#pagamento">Pagamento</a><a href="#duvidas">Dúvidas</a></div>
+ <a class="btn zap js-zap" href="#pedido">Falar no WhatsApp</a>
+</nav></header>
+
+<main id="topo">
+<section class="band"><div class="wrap hero">
+ <div>
+  <span class="tag">Da planta ao 3D em até 7 dias</span>
+  <h1>Veja sua casa pronta antes de construir</h1>
+  <p class="lead">Mande a planta da sua casa e receba um 3D navegável, decorado do seu jeito. Você anda pelos cômodos no celular, testa pisos e cores e decide sem medo de errar na obra.</p>
+  <div class="ctas"><a class="btn zap" href="#pedido">Quero ver a minha casa</a><a class="btn ghost" href="#como">Como funciona</a></div>
+ </div>
+ <div class="stage night" id="stage">
+  <canvas id="cv" aria-label="Exemplo de casa em 3D: arraste para girar, use dois dedos para aproximar"></canvas>
+  <div class="ov top"><button class="chip on" id="dn" type="button">Ver de dia</button><button class="chip" id="spin" type="button">Pausar giro</button></div>
+  <div class="ov bot"><div class="rooms" id="rooms"></div></div>
+  <div class="hint" id="hint">Arraste para girar · pinça para aproximar</div>
+  <div class="fallback" id="fb">O exemplo 3D não abriu neste navegador. Peça pelo WhatsApp que enviamos um vídeo.</div>
+ </div>
+</div></section>
+
+<section class="strip" aria-label="Destaques">
+ <div><b>3D navegável</b>Abre no celular, sem instalar nada</div>
+ <div><b>Dia e noite</b>Veja a iluminação acesa</div>
+ <div><b>Seus acabamentos</b>O piso que você escolheu na loja</div>
+ <div><b>Compra protegida</b>Pix ou cartão pelo Mercado Pago</div>
+</section>
+
+<section class="band" id="como"><div class="wrap">
+ <div class="head"><h2>Três passos e sua casa sai do papel</h2><p>Você não precisa entender de arquitetura. Só mandar o que já tem no celular.</p></div>
+ <div class="steps">
+  <div class="step"><div class="n">1</div><h3>Envie a planta e suas ideias</h3><p>A planta do engenheiro em PDF ou foto, fotos da obra se já começou e referências do estilo que você gosta.</p></div>
+  <div class="step"><div class="n">2</div><h3>Montamos o 3D decorado</h3><p>Paredes, portas e janelas nas medidas da planta, com móveis, pisos, cores e luzes que combinam com você.</p></div>
+  <div class="step"><div class="n">3</div><h3>Você navega e pede ajustes</h3><p>Recebe o link e as imagens, anda pela casa e pede trocas: outro piso, outra cor, outro móvel.</p></div>
+ </div>
+</div></section>
+
+<section class="band diff" id="pisos"><div class="wrap grid">
+ <div>
+  <h2>Escolheu o piso na loja? Mande a foto</h2>
+  <p>Fotografe o porcelanato com a etiqueta e veja ele aplicado na sua casa antes de comprar a obra inteira. Toque nas opções ao lado: o piso da sala e da cozinha muda no 3D lá em cima.</p>
+  <ul><li>Evita comprar 80 m² de um piso que não combina</li><li>Compare painel ripado, cores de parede e móveis lado a lado</li><li>Mostre para a família antes de decidir</li></ul>
+ </div>
+ <div class="swatches" id="sws"></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+ <div class="card"><h3>O que você recebe</h3><ul>
+  <li>Link do 3D navegável para abrir no celular e no computador</li>
+  <li>Modo andar pela casa e vista de cima</li>
+  <li>Atalhos para cada cômodo, fachada e área externa</li>
+  <li>Versão de dia e de noite com as luzes acesas</li>
+  <li>Imagens de cada cômodo para salvar e compartilhar</li>
+  <li>Lista dos acabamentos usados em cada ambiente</li>
+ </ul></div>
+ <div class="card"><h3>Para quem é</h3><ul>
+  <li>Quem vai construir e quer ver a casa antes do primeiro tijolo</li>
+  <li>Quem está no meio da obra escolhendo pisos e revestimentos</li>
+  <li>Quem vai reformar um ambiente e quer testar ideias</li>
+  <li>Corretores que vendem imóvel na planta</li>
+  <li>Lojas de revestimento que querem mostrar a peça aplicada</li>
+ </ul></div>
+</div></section>
+
+<section class="band" id="pagamento"><div class="wrap pay">
+ <div>
+  <h2>Pagamento seguro pelo Mercado Pago</h2>
+  <p class="note" style="font-size:16px;margin-top:12px">Você recebe o link de pagamento oficial do Mercado Pago pelo WhatsApp. Nada de transferência para conta desconhecida.</p>
+  <div class="methods">
+   <div class="m">Pix<small>Aprovação na hora</small></div>
+   <div class="m">Cartão<small>Em até 12x</small></div>
+   <div class="m">Boleto<small>Se preferir</small></div>
+  </div>
+ </div>
+ <div class="shield"><h3>Como funciona a contratação</h3><ol>
+  <li>Você manda a planta e conta o que quer</li>
+  <li>Respondemos com o orçamento e o prazo</li>
+  <li>Você paga pelo link do Mercado Pago</li>
+  <li>Recebe o 3D e tem rodada de ajustes inclusa</li>
+ </ol></div>
+</div></section>
+
+<section class="band" id="pedido"><div class="wrap order">
+ <div class="intro">
+  <h2>Peça o orçamento da sua casa</h2>
+  <p>Preencha em 1 minuto. O botão abre o WhatsApp com tudo escrito, aí é só anexar a planta na conversa.</p>
+  <p><b>Condição especial de lançamento</b> para as primeiras casas. Pergunte no WhatsApp.</p>
+ </div>
+ <form id="f" novalidate>
+  <div class="row"><label>Seu nome<input id="nome" autocomplete="name" placeholder="Como podemos te chamar"></label><label>Cidade<input id="cidade" autocomplete="address-level2" placeholder="Ex.: Rio Negrinho, SC"></label></div>
+  <div class="row"><label>O que você quer<select id="tipo"><option>Casa inteira</option><option>Um ambiente</option><option>Reforma</option><option>Imóvel para vender</option></select></label><label>Fase da obra<select id="fase"><option>Ainda na planta</option><option>Obra começou</option><option>Casa pronta</option></select></label></div>
+  <div class="row"><label>Área aproximada (m²)<input id="area" inputmode="numeric" placeholder="Ex.: 90"></label><label>Estilo que você gosta<input id="estilo" placeholder="Ex.: clean, madeira, industrial"></label></div>
+  <label>Algo importante?<textarea id="obs" placeholder="Ex.: quero área de festa com churrasqueira e um quarto gamer"></textarea></label>
+  <a class="btn zap js-zap" id="send" href="#pedido">Enviar pelo WhatsApp</a>
+  <p class="note">Usamos a planta e as fotos só para fazer o seu projeto. Visualização ilustrativa, não substitui projeto técnico de engenheiro ou arquiteto.</p>
+ </form>
+</div></section>
+
+<section class="band" id="duvidas"><div class="wrap">
+ <div class="head"><h2>Dúvidas comuns</h2></div>
+ <details><summary>Preciso ter a planta pronta?</summary><p>Ajuda muito. Serve a planta do engenheiro em PDF ou uma foto bem nítida com as medidas. Se a obra já começou, fotos e vídeos dos cômodos completam o que a planta não mostra.</p></details>
+ <details><summary>Quanto tempo demora?</summary><p>Um ambiente fica pronto em cerca de 2 dias. Uma casa inteira, em até 7 dias depois que recebemos tudo.</p></details>
+ <details><summary>Posso pedir mudanças depois?</summary><p>Sim. Todo projeto tem rodada de ajustes inclusa: trocar piso, cor de parede, móvel ou o uso de um cômodo.</p></details>
+ <details><summary>Abre no meu celular?</summary><p>Abre em qualquer celular ou computador pelo navegador, sem instalar aplicativo. Dá para mandar o link para a família.</p></details>
+ <details><summary>Isso é um projeto de arquitetura?</summary><p>Não. É uma visualização em 3D para você decidir acabamentos e decoração. Projeto arquitetônico, estrutural e elétrico continuam com o seu engenheiro ou arquiteto.</p></details>
+ <details><summary>Como eu pago?</summary><p>Pelo link oficial do Mercado Pago: Pix, cartão em até 12x ou boleto. Você só paga depois de receber o orçamento.</p></details>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+ <span>Planta Viva 3D · Visualização 3D a partir da planta</span>
+ <span>Imagens e 3D ilustrativos. Não substituem projeto técnico.</span>
+</div></footer>
+<a class="btn zap float js-zap" href="#pedido">WhatsApp</a>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/* ===== WhatsApp: troque pelo seu número (55 + DDD + número) ===== */
+const WHATSAPP = '5547999999999';
+const $ = id => document.getElementById(id);
+const waLink = msg => 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg);
+const baseMsg = 'Olá! Vi o site da Planta Viva 3D e quero ver minha casa em 3D.';
+const formMsg = () => {
+  const v = id => ($(id).value || '').trim();
+  const l = ['Olá! Quero um orçamento de projeto 3D.'];
+  if (v('nome')) l.push('Nome: ' + v('nome'));
+  if (v('cidade')) l.push('Cidade: ' + v('cidade'));
+  l.push('Quero: ' + v('tipo'), 'Fase: ' + v('fase'));
+  if (v('area')) l.push('Área: ' + v('area') + ' m²');
+  if (v('estilo')) l.push('Estilo: ' + v('estilo'));
+  if (v('obs')) l.push('Obs.: ' + v('obs'));
+  l.push('Vou anexar a planta aqui na conversa.');
+  return l.join('\n');
+};
+document.querySelectorAll('.js-zap').forEach(a => { a.href = waLink(baseMsg); a.target = '_blank'; a.rel = 'noopener'; });
+const send = $('send');
+const upd = () => { send.href = waLink(formMsg()); };
+$('f').addEventListener('input', upd); $('f').addEventListener('submit', e => e.preventDefault()); upd();
+
+/* ===== Pisos ===== */
+const FLOORS = [
+  {n:'Cimentício', d:'83×83 acetinado', c:'#A8A6A1', g:'#9A9893', s:3.2},
+  {n:'Mármore claro', d:'62×120 polido', c:'#E7E3DC', g:'#D6D1C8', s:2.4},
+  {n:'Madeira freijó', d:'Vinílico régua', c:'#B98B60', g:'#A27650', s:1.2, wood:true}
+];
+let floorIdx = 0, setFloor = () => {};
+const sws = $('sws');
+sws.innerHTML = FLOORS.map((f, i) => `<button type="button" class="sw${i ? '' : ' on'}" data-i="${i}"><i style="background:${f.wood ? `repeating-linear-gradient(90deg,${f.c} 0 22%,${f.g} 22% 23%)` : `linear-gradient(${f.g} 1px,transparent 1px) 0 0/50% 50%,linear-gradient(90deg,${f.g} 1px,transparent 1px) 0 0/50% 50%,${f.c}`}"></i>${f.n}<small>${f.d}</small></button>`).join('');
+sws.addEventListener('click', e => {
+  const b = e.target.closest('.sw'); if (!b) return;
+  floorIdx = +b.dataset.i;
+  sws.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === b));
+  setFloor(floorIdx);
+  const st = $('stage'); if (st.getBoundingClientRect().bottom < 0) st.scrollIntoView({block:'center'});
+});
+
+/* ===== 3D ===== */
+const stage = $('stage'), cv = $('cv');
+if (!window.THREE) { $('fb').style.display = 'flex'; $('hint').style.display = 'none'; }
+else {
+  const T = THREE;
+  const renderer = new T.WebGLRenderer({canvas: cv, antialias: true, alpha: true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.outputEncoding = T.sRGBEncoding;
+  const scene = new T.Scene();
+  const cam = new T.PerspectiveCamera(42, 1, 0.1, 200);
+  const OX = -6, OZ = -4.5;
+  const mat = (c, o = {}) => new T.MeshStandardMaterial(Object.assign({color: c, roughness: .85}, o));
+  const box = (x1, z1, x2, z2, y1, y2, m, shadow = true) => {
+    const g = new T.Mesh(new T.BoxGeometry(Math.abs(x2 - x1), y2 - y1, Math.abs(z2 - z1)), m);
+    g.position.set((x1 + x2) / 2 + OX, (y1 + y2) / 2, (z1 + z2) / 2 + OZ);
+    g.castShadow = shadow; g.receiveShadow = true; scene.add(g); return g;
+  };
+  const tileTex = (f) => {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+    x.fillStyle = f.c; x.fillRect(0, 0, 256, 256); x.strokeStyle = f.g; x.lineWidth = 3;
+    if (f.wood) { for (let i = 0; i <= 256; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 256); x.stroke(); } for (let i = 0; i < 8; i++) { x.beginPath(); const y = (i * 97) % 256; x.moveTo(i * 32, y); x.lineTo(i * 32 + 32, y); x.stroke(); } }
+    else { x.strokeRect(0, 0, 256, 256); x.beginPath(); x.moveTo(128, 0); x.lineTo(128, 256); x.moveTo(0, 128); x.lineTo(256, 128); x.stroke(); }
+    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.encoding = T.sRGBEncoding; return t;
+  };
+  // terreno
+  const ground = new T.Mesh(new T.PlaneGeometry(60, 60), mat('#9DB08A'));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; ground.receiveShadow = true; scene.add(ground);
+  box(-1, -1, 13, 10, -0.02, 0.04, mat('#CFCBC2'), false);
+  // pisos
+  const floorMat = mat('#fff', {roughness: .55});
+  const floor = new T.Mesh(new T.PlaneGeometry(7, 5), floorMat);
+  floor.rotation.x = -Math.PI / 2; floor.position.set(3.5 + OX, 0.06, 2.5 + OZ); floor.receiveShadow = true; scene.add(floor);
+  setFloor = (i) => { const f = FLOORS[i]; const t = tileTex(f); t.repeat.set(7 / (f.wood ? 1.6 : f.s / 2), 5 / (f.wood ? 1.6 : f.s / 2)); floorMat.map = t; floorMat.roughness = i === 1 ? .3 : .6; floorMat.needsUpdate = true; };
+  setFloor(0);
+  const lam = mat('#C9A27C'); box(7, 0, 12, 4.5, 0.04, 0.06, lam, false); box(9, 4.5, 12, 9, 0.04, 0.06, lam, false);
+  box(7, 4.5, 9, 9, 0.04, 0.06, mat('#F1EFEA', {roughness: .4}), false);
+  box(0, 5, 7, 9, 0.04, 0.06, mat('#8E8B85'), false);
+  // paredes
+  const wallM = mat('#EEEDE8'), H = 2.7, t = 0.08;
+  [[0,0,1,0],[2,0,12,0],[0,0,0,5],[12,0,12,9],[7,9,12,9],[0,5,2,5],[5.2,5,7,5],[7,0,7,1.6],[7,2.5,7,5.4],[7,6.3,7,9],[7,4.5,8,4.5],[8.9,4.5,10,4.5],[10.9,4.5,12,4.5],[9,4.5,9,9]]
+   .forEach(([a,b,c,d]) => box(a === c ? a - t : a, b === d ? b - t : b, a === c ? a + t : c, b === d ? b + t : d, 0, H, wallM));
+  // vidro da porta de correr
+  box(2, 4.97, 5.2, 5.03, 0.06, 2.4, mat('#9EC3D6', {transparent: true, opacity: .35, roughness: .1}), false);
+  // sala
+  const wood = mat('#A87B52'), gray = mat('#7D7B78'), dark = mat('#222326', {roughness: .4});
+  box(0.6, 3.6, 3.2, 4.5, 0.06, 0.5, mat('#B7B2AA')); box(0.6, 4.25, 3.2, 4.5, 0.5, 0.95, mat('#B7B2AA'));
+  box(0.9, 2.2, 2.9, 3.3, 0.06, 0.08, mat('#D9D2C4'), false);
+  box(0.7, 0.08, 3.3, 0.22, 0.06, 2.5, wood); const tv = box(1.3, 0.22, 2.7, 0.26, 1.1, 1.9, mat('#222326', {roughness: .4}));
+  box(1.0, 0.22, 3.0, 0.6, 0.06, 0.5, mat('#E4E0D8'));
+  // jantar
+  box(3.4, 3.4, 5.0, 4.3, 0.7, 0.76, wood); box(3.5, 3.5, 3.6, 4.2, 0.06, 0.7, wood); box(4.8, 3.5, 4.9, 4.2, 0.06, 0.7, wood);
+  [[3.5,3.0],[4.4,3.0],[3.5,4.45],[4.4,4.45]].forEach(([x,z]) => box(x, z, x + .5, z + .45, 0.06, 0.48, gray));
+  // cozinha
+  box(4.3, 0.08, 6.92, 0.7, 0.06, 0.92, mat('#8A8884')); box(4.3, 0.08, 6.92, 0.7, 0.92, 0.96, mat('#EDEBE6', {roughness: .3}));
+  box(4.9, 1.9, 6.4, 2.7, 0.06, 0.92, mat('#8A8884')); box(4.85, 1.85, 6.45, 2.75, 0.92, 0.96, mat('#EDEBE6', {roughness: .3}));
+  box(6.25, 1.0, 6.92, 1.75, 0.06, 1.95, mat('#C7C9CB', {metalness: .5, roughness: .35}));
+  // quarto 1
+  box(9.0, 0.3, 11.2, 2.4, 0.06, 0.5, mat('#F3F1EC')); box(9.0, 0.12, 11.2, 0.3, 0.06, 1.2, wood); box(9.1, 1.4, 11.1, 2.4, 0.5, 0.56, mat('#9AA3AD'));
+  box(11.45, 2.5, 11.92, 4.4, 0.06, 2.3, mat('#E8E4DC'));
+  // quarto gamer
+  box(9.3, 8.25, 11.8, 8.9, 0.72, 0.76, dark); const mon1 = box(9.7, 8.6, 10.4, 8.65, 0.9, 1.3, mat('#111', {emissive: '#3B6CFF', emissiveIntensity: 0}));
+  const mon2 = box(10.7, 8.6, 11.4, 8.65, 0.9, 1.3, mat('#111', {emissive: '#FF4FA0', emissiveIntensity: 0}));
+  box(9.4, 5.0, 11.4, 5.8, 0.06, 0.6, mat('#4B4F57'));
+  // banheiro
+  box(7.15, 8.35, 8.85, 8.92, 0.06, 0.85, wood); box(7.15, 6.0, 8.0, 6.05, 0.06, 2.1, mat('#B8D4E0', {transparent: true, opacity: .4}), false);
+  // área gourmet
+  box(0.15, 8.3, 1.7, 8.92, 0.06, 1.0, mat('#5D5A56')); box(0.35, 8.5, 1.5, 8.92, 1.0, 2.6, mat('#6A6763'));
+  box(2.4, 6.3, 5.4, 7.3, 0.74, 0.8, wood); box(2.4, 5.8, 5.4, 6.1, 0.06, 0.45, wood); box(2.4, 7.5, 5.4, 7.8, 0.06, 0.45, wood);
+  box(6.2, 8.2, 6.9, 8.9, 0.06, 0.9, mat('#6C8A5A'));
+  // LED cortineiro (sala) e luzes de noite
+  const led = box(0.1, 0.1, 6.9, 0.18, 2.6, 2.66, mat('#fff', {emissive: '#FFD9A0', emissiveIntensity: 0}), false);
+  const hemi = new T.HemisphereLight('#ffffff', '#8b8a80', .75); scene.add(hemi);
+  const sun = new T.DirectionalLight('#fff4e0', 1.05); sun.position.set(-10, 18, 8); sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, {left: -12, right: 12, top: 12, bottom: -12}); scene.add(sun);
+  const warm = [[2,3],[5.5,1.8],[10,2],[10.3,6.8],[8,7],[3.5,7]].map(([x,z]) => { const p = new T.PointLight('#FFC98A', 0, 6, 1.6); p.position.set(x + OX, 2.3, z + OZ); scene.add(p); return p; });
+  let night = false;
+  const setNight = n => {
+    night = n; hemi.intensity = n ? .12 : .75; hemi.color.set(n ? '#7C8BB8' : '#ffffff'); sun.intensity = n ? .12 : 1.05; sun.color.set(n ? '#9DB2FF' : '#fff4e0');
+    warm.forEach(p => p.intensity = n ? 1.3 : 0); led.material.emissiveIntensity = n ? 1.4 : 0; [mon1, mon2].forEach(m => m.material.emissiveIntensity = n ? 1.2 : 0);
+    tv.material.emissive = new T.Color(n ? '#1d2a44' : '#000'); ground.material.color.set(n ? '#3E4A3A' : '#9DB08A');
+    stage.classList.toggle('night', n); $('dn').textContent = n ? 'Ver de dia' : 'Ver à noite'; $('dn').classList.toggle('on', n);
+  };
+  $('dn').addEventListener('click', () => setNight(!night));
+  setNight(true);
+  // câmera orbital
+  const ROOMS = [
+    {n:'Casa toda', x:6, z:4.5, r:19, p:.95},
+    {n:'Sala', x:2, z:2.5, r:8, p:.85},
+    {n:'Cozinha', x:5.6, z:1.8, r:7, p:.8},
+    {n:'Suíte', x:10, z:2.3, r:7.5, p:.85},
+    {n:'Quarto gamer', x:10.5, z:6.8, r:7, p:.85},
+    {n:'Área gourmet', x:3.5, z:7, r:8.5, p:.8}
+  ];
+  const tgt = new T.Vector3(0, 0.6, 0), want = {x:0, z:0, r:19, p:.95};
+  let th = .7, ph = .95, rad = 26, auto = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rooms = $('rooms');
+  rooms.innerHTML = ROOMS.map((r, i) => `<button type="button" class="chip${i ? '' : ' on'}" data-i="${i}">${r.n}</button>`).join('');
+  rooms.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return; const r = ROOMS[+b.dataset.i];
+    Object.assign(want, {x: r.x + OX, z: r.z + OZ, r: r.r, p: r.p});
+    rooms.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b));
+  });
+  const spinBtn = $('spin'); const setAuto = a => { auto = a; spinBtn.textContent = a ? 'Pausar giro' : 'Girar sozinho'; }; setAuto(auto);
+  spinBtn.addEventListener('click', () => setAuto(!auto));
+  const hint = $('hint'); const hideHint = () => { hint.style.opacity = 0; };
+  setTimeout(hideHint, 4500);
+  const ptrs = new Map(); let pinch = 0;
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY}); setAuto(false); hideHint(); });
+  cv.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) return; const prev = ptrs.get(e.pointerId); const cur = {x: e.clientX, y: e.clientY};
+    if (ptrs.size === 1) { th -= (cur.x - prev.x) * .008; want.p = Math.min(1.45, Math.max(.25, want.p - (cur.y - prev.y) * .006)); }
+    ptrs.set(e.pointerId, cur);
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) want.r = Math.min(34, Math.max(4, want.r * pinch / d)); pinch = d; }
+  });
+  const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => { e.preventDefault(); want.r = Math.min(34, Math.max(4, want.r * (1 + Math.sign(e.deltaY) * .1))); hideHint(); }, {passive: false});
+  const size = () => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+  const ro = new ResizeObserver(size); ro.observe(stage); size();
+  let visible = true; const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; }); io.observe(stage);
+  const loop = () => {
+    requestAnimationFrame(loop); if (!visible) return;
+    if (auto) th += .0025;
+    tgt.x += (want.x - tgt.x) * .08; tgt.z += (want.z - tgt.z) * .08; rad += (want.r - rad) * .08; ph += (want.p - ph) * .08;
+    cam.position.set(tgt.x + rad * Math.sin(ph) * Math.sin(th), tgt.y + rad * Math.cos(ph), tgt.z + rad * Math.sin(ph) * Math.cos(th));
+    cam.lookAt(tgt); renderer.render(scene, cam);
+  };
+  Object.assign(want, {x: ROOMS[0].x + OX, z: ROOMS[0].z + OZ});
+  loop();
+}
+}
+</script>
+</body>
+</html>
