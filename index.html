@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planta Viva 3D · Sua casa em 3D antes de construir</title>
 <meta name="description" content="Mande a planta da sua casa e receba um 3D navegável, decorado, de dia e de noite. Ande pelos cômodos no celular e decida pisos e cores antes da obra.">
-<meta name="theme-color" content="#2350E6">
+<meta name="theme-color" content="#121415">
+<meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://plantavida3d.netlify.app/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -27,8 +28,8 @@
    PICTURE: o 3D navegável no topo, que a pessoa gira, troca o piso e acende as luzes.
    COLOUR/TYPE: gelo e cimento da obra, azul de planta como acento; Familjen Grotesk + Manrope.
    LAYOUT: topo com 3D grande, faixa de confiança, passos, diferencial, pagamento, pedido, dúvidas. */
-:root{color-scheme:light dark;--bg:light-dark(#EDECE7,#121415);--card:light-dark(#F8F7F3,#1B1E20);--ink:light-dark(#1E1D1B,#ECEBE6);--mute:light-dark(#66635D,#A6A39C);--line:light-dark(#D8D6CF,#2C3033);--acc:light-dark(#2350E6,#7C9BFF);--accInk:light-dark(#fff,#0E1430);--zap:light-dark(#127A4B,#4FD39A);--zapInk:light-dark(#fff,#062016);--plan:light-dark(rgba(35,80,230,.10),rgba(124,155,255,.10))}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:light-dark(#EDECE7,#121415);--card:light-dark(#F8F7F3,#1B1E20);--ink:light-dark(#1E1D1B,#ECEBE6);--mute:light-dark(#66635D,#A6A39C);--line:light-dark(#D8D6CF,#2C3033);--acc:light-dark(#2350E6,#7C9BFF);--accInk:light-dark(#fff,#0E1430);--zap:light-dark(#127A4B,#4FD39A);--zapInk:light-dark(#fff,#062016);--plan:light-dark(rgba(35,80,230,.10),rgba(124,155,255,.10))}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -83,15 +84,15 @@ header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 9
 .step p{color:var(--mute);margin-top:8px}
 @media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
 /* diferencial */
-.diff{background:var(--ink);color:var(--bg)}
+.diff{background:#0A0C0E;color:#ECEBE6;border-block:1px solid var(--line)}
 .diff .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
-.diff p{color:color-mix(in srgb,var(--bg) 78%,transparent);margin-top:14px;font-size:17px}
+.diff p{color:#B9B6AF;margin-top:14px;font-size:17px}
 .swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.sw{border-radius:16px;padding:10px;background:color-mix(in srgb,var(--bg) 8%,transparent);color:inherit;text-align:left;font:600 14px Manrope,sans-serif}
+.sw{border-radius:16px;padding:10px;background:#16191C;border:1px solid #2C3033;color:inherit;text-align:left;font:600 14px Manrope,sans-serif}
 .sw.on{border-color:var(--acc)}
 .sw canvas{display:block;width:100%;aspect-ratio:1;border-radius:10px;margin-bottom:8px}
 .sw small{display:block;font-weight:500;opacity:.7}
-.diff ul{margin:18px 0 0;padding:0;list-style:none}.diff li{padding:10px 0;border-top:1px solid color-mix(in srgb,var(--bg) 18%,transparent)}
+.diff ul{margin:18px 0 0;padding:0;list-style:none}.diff li{padding:10px 0;border-top:1px solid #2C3033}
 @media(max-width:820px){.diff .grid{grid-template-columns:minmax(0,1fr)}}
 /* entrega + público */
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
