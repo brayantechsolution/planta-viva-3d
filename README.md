@@ -2,6 +2,9 @@
 
 Site de vendas: projetos 3D navegáveis a partir da planta da casa.
 
-- `index.html` — página única (3D de exemplo, passos, acabamentos, pagamento, pedido pelo WhatsApp, dúvidas).
-- Para trocar o número do WhatsApp, edite a constante `WHATSAPP` no fim do `index.html` (formato 55 + DDD + número).
-- Hospedagem: qualquer host estático (Netlify ou GitHub Pages), sem build.
+- `index.html` — página de vendas (3D do projeto real, vitrine de fotos, passos, pagamento, pedido pelo WhatsApp, dúvidas).
+- `casa3d.html` — visualizador 3D do projeto real (abre à noite), carregado no topo do site.
+- `casa/scene.bin` — dados do 3D (gzip).
+- `fotos/` — imagens da vitrine (troca a cada 3 s).
+- WhatsApp: constante `WHATSAPP` no fim do `index.html` (55 + DDD + número).
+- Hospedagem estática, sem build (Netlify: 3d-site-claude).
