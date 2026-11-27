@@ -252,7 +252,7 @@ async function initViewer(){
     if(st.mode==='orbit'){ const cp=Math.cos(st.pitch); eye=[st.tgt[0]+st.dist*cp*Math.sin(st.yaw), st.tgt[1]+st.dist*Math.sin(st.pitch), st.tgt[2]+st.dist*cp*Math.cos(st.yaw)]; tgt=st.tgt; }
     else { const cp=Math.cos(st.wpitch); eye=st.eye; tgt=[eye[0]+Math.sin(st.wyaw)*cp, eye[1]+Math.sin(st.wpitch), eye[2]+Math.cos(st.wyaw)*cp]; }
     const asp=W/Hh; let fov = st.mode==='orbit'? 50 : st.fov;
-    if(st.mode==='walk' && asp<1.2){ const need=2*Math.atan(Math.tan(32*Math.PI/180)/asp)*180/Math.PI; fov=Math.min(88,Math.max(fov,need*(st.fov/60))); }
+    if(st.mode==='walk' && asp<1.2){ const need=2*Math.atan(Math.tan(24*Math.PI/180)/asp)*180/Math.PI; fov=Math.min(68,Math.max(fov*0.85,need*(st.fov/60))); }
     const P=M4.persp(fov*Math.PI/180, W/Hh, st.mode==='orbit'?0.2:0.04, 300), Vw=M4.look(eye,tgt,[0,1,0]);
     return {eye, tgt, VP:M4.mul(P,Vw), fov};
   }
