@@ -80,6 +80,16 @@ header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 9
 .comp:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 .comp em{position:absolute;top:14px;font:700 14px Manrope,sans-serif;background:rgba(18,20,21,.78);color:#fff;padding:7px 13px;border-radius:999px;pointer-events:none}
 .comp em.e{left:14px}.comp em.d{right:14px}
+/* precos */
+.precos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.preco{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.preco.top{border:2px solid var(--acc)}
+.preco .sel{align-self:flex-start;font-weight:700;font-size:14px;color:var(--accInk);background:var(--acc);padding:5px 12px;border-radius:999px}
+.preco .val{font:700 44px/1 'Familjen Grotesk',sans-serif}.preco .val small{display:block;font:500 16px/1.4 Manrope,sans-serif;color:var(--mute);margin-top:8px}
+.preco ul{margin:0;padding:0;list-style:none;flex:1}.preco li{padding:9px 0;border-top:1px solid var(--line)}
+.preco .btn{width:100%}
+.obs{color:var(--mute);margin-top:18px}
+@media(max-width:860px){.precos{grid-template-columns:minmax(0,1fr)}.preco.top{order:-1}}
 /* parceiros */
 .parc{background:var(--plan);border-radius:22px;padding:clamp(22px,4vw,44px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
 .parc p{margin:14px 0 22px;color:var(--mute);font-size:17px}.parc ul{margin:0;padding:0;list-style:none}.parc li{padding:12px 0;border-top:1px solid var(--line);font-weight:600}
@@ -162,7 +172,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 <body>
 <header><nav class="nav">
  <a class="logo" href="#topo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="7" fill="var(--acc)"/><path d="M8 20V13l7-5 7 5v7H8z" fill="none" stroke="var(--accInk)" stroke-width="2.2" stroke-linejoin="round"/><path d="M13 20v-4h4v4" fill="none" stroke="var(--accInk)" stroke-width="2.2"/></svg>Planta Viva 3D</a>
- <div class="links"><a href="#projeto">Projeto real</a><a href="#comparar">Compare</a><a href="#como">Como funciona</a><a href="#parceiros">Para construtoras</a><a href="#pagamento">Pagamento</a><a href="#duvidas">Dúvidas</a></div>
+ <div class="links"><a href="#projeto">Projeto real</a><a href="#comparar">Compare</a><a href="#como">Como funciona</a><a href="#precos">Preços</a><a href="#parceiros">Para construtoras</a><a href="#pagamento">Pagamento</a><a href="#duvidas">Dúvidas</a></div>
  <a class="btn zap js-zap" href="#pedido">Falar no WhatsApp</a>
 </nav></header>
 
@@ -238,6 +248,22 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
  </ul></div>
 </div></section>
 
+<section class="band" id="precos"><div class="wrap">
+ <div class="head"><h2>Quanto custa</h2><p>Você sabe o preço antes de chamar. Paga pelo link do Mercado Pago.</p></div>
+ <div class="precos">
+  <div class="preco"><h3>Um ambiente</h3><p class="val">R$ 149<small>à vista</small></p>
+   <ul><li>Sala, cozinha, quarto ou banheiro</li><li>3D navegável, de dia e de noite</li><li>Uma rodada de ajustes</li><li>Pronto em cerca de 2 dias</li></ul>
+   <a class="btn ghost js-preco" data-msg="Olá! Vi o preço no site e quero um ambiente em 3D (R$ 149)." href="#pedido">Quero um ambiente</a></div>
+  <div class="preco top"><span class="sel">Mais completo</span><h3>Casa completa</h3><p class="val">R$ 297<small>à vista, para casa de até 120 m²</small></p>
+   <ul><li>Todos os cômodos e a fachada</li><li>3D navegável, de dia e de noite</li><li>Imagens e lista dos acabamentos</li><li>Uma rodada de ajustes</li><li>Pronta em até 7 dias</li></ul>
+   <a class="btn zap js-preco" data-msg="Olá! Vi o preço no site e quero a casa completa em 3D, até 120 m² (R$ 297)." href="#pedido">Quero a casa completa</a></div>
+  <div class="preco"><h3>Casa maior ou especial</h3><p class="val">Sob orçamento<small>o valor depende da sua planta</small></p>
+   <ul><li>Acima de 120 m² ou sobrado</li><li>Área externa grande, piscina ou jardim</li><li>Orçamento pelo WhatsApp</li></ul>
+   <a class="btn ghost js-preco" data-msg="Olá! Minha casa é maior que 120 m² ou tem área externa grande. Quero um orçamento." href="#pedido">Pedir orçamento</a></div>
+ </div>
+ <p class="obs">Também em até 12x no cartão, com os juros do cartão. O prazo conta depois que recebemos a planta e as informações. Visualização ilustrativa: não substitui projeto de arquiteto ou engenheiro.</p>
+</div></section>
+
 <section class="band" id="parceiros"><div class="wrap parc">
  <div><h2>É construtora, arquiteto ou engenheiro?</h2><p>Você projeta e assina. A gente transforma a sua planta em um 3D que o seu cliente visita pelo celular.</p><a class="btn zap" id="zapParc" href="#pedido">Quero ser parceiro</a></div>
  <ul><li>Montado nas medidas da sua planta</li><li>Até 3 trocas de acabamento para o cliente comparar</li><li>Link e imagens prontos para a sua apresentação</li></ul>
@@ -249,7 +275,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   <p class="note" style="font-size:16px;margin-top:12px">Você recebe o link de pagamento oficial do Mercado Pago pelo WhatsApp. Nada de transferência para conta desconhecida.</p>
   <div class="methods">
    <div class="m">Pix<small>Aprovação na hora</small></div>
-   <div class="m">Cartão<small>Em até 12x</small></div>
+   <div class="m">Cartão<small>Em até 12x, com juros</small></div>
    <div class="m">Boleto<small>Se preferir</small></div>
   </div>
  </div>
@@ -284,7 +310,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
  <details><summary>Posso pedir mudanças depois?</summary><p>Sim. Todo projeto tem rodada de ajustes inclusa: trocar piso, cor de parede, móvel ou o uso de um cômodo.</p></details>
  <details><summary>Abre no meu celular?</summary><p>Abre em qualquer celular ou computador pelo navegador, sem instalar aplicativo. Dá para mandar o link para a família.</p></details>
  <details><summary>Isso é um projeto de arquitetura?</summary><p>Não. É uma visualização em 3D para você decidir acabamentos e decoração. Projeto arquitetônico, estrutural e elétrico continuam com o seu engenheiro ou arquiteto.</p></details>
- <details><summary>Como eu pago?</summary><p>Pelo link oficial do Mercado Pago: Pix, cartão em até 12x ou boleto. Você só paga depois de receber o orçamento.</p></details>
+ <details><summary>Como eu pago?</summary><p>Pelo link oficial do Mercado Pago: Pix, cartão em até 12x com os juros do cartão, ou boleto. Antes de pagar, a gente confirma com você o valor, o que entra e o prazo.</p></details>
 </div></section>
 </main>
 
@@ -350,6 +376,7 @@ const drawTex = c => {
 const drawAll = () => document.querySelectorAll('#sws canvas').forEach(drawTex);
 drawAll(); const sro = new ResizeObserver(drawAll); sro.observe($('sws'));
 
+document.querySelectorAll('.js-preco').forEach(a => { a.href = waLink(a.dataset.msg); a.target = '_blank'; a.rel = 'noopener'; });
 const zp = $('zapParc'); zp.href = waLink('Olá! Trabalho com projetos de casas e quero saber da parceria com a Planta Viva 3D.'); zp.target = '_blank'; zp.rel = 'noopener';
 
 /* ===== Fotos do site, nesta ordem: usadas na vitrine ===== */
