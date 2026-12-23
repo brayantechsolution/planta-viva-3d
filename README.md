@@ -9,3 +9,4 @@ Site de vendas: projetos 3D navegáveis a partir da planta da casa.
 - `fotos/` — imagens da vitrine (troca a cada 2 s; ordem em `SLIDES` e tempo em `TROCA`, no `index.html`).
 - WhatsApp: constante `WHATSAPP` no fim do `index.html` (55 + DDD + número).
 - Hospedagem estática, sem build (Netlify: plantavida3d.netlify.app).
+- `fotos/celular/` — fotos em pé (1080 × 1350) do topo do site no celular; lista em `TOPO`, no `index.html`.
