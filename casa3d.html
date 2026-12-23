@@ -4,18 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projeto real em 3D · Planta Viva 3D</title>
+<meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <style>
-
 /* Layout: sticky header with three tabs; photos in a 1-2 column grid; full-bleed 3D canvas with floating controls. Palette taken from the house: gelo walls, porcelain, freijó. */
 :root{color-scheme:light;--bg:#ECECE8;--ink:#2A2826;--mute:#6F6B65;--line:#DAD9D3;--card:#FAFAF7;--acc:#94704F;--display:Sora,Manrope,system-ui,-apple-system,'Segoe UI',sans-serif;--body:Manrope,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased}
 button:focus-visible,figure:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#load .bar i{animation:none}#hint{transition:none}}
-
-section{display:block}
+header{position:sticky;top:0;z-index:20;background:rgba(236,236,232,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:baseline;justify-content:space-between;padding:14px 16px 6px;gap:12px}
+.top h1{font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.top span{font-size:12px;color:var(--mute);white-space:nowrap}
+.tabs{display:flex;gap:6px;padding:6px 16px 10px}
+.tabs button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px var(--body);padding:9px 6px;border-radius:999px;cursor:pointer}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+section{display:none}section.on{display:block}
+/* gallery */
+#fotos{padding:14px 16px 40px;max-width:1100px;margin:0 auto}
+.intro{font-size:14px;line-height:1.5;color:var(--mute);margin:2px 4px 14px}
+.grp{font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:22px 4px 10px}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+figure{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:zoom-in}
+figure img{display:block;width:100%;height:auto}
+figcaption{padding:10px 14px 12px;font-size:14px;font-weight:600}
+figcaption small{display:block;font-weight:500;color:var(--mute);font-size:12.5px;margin-top:2px;line-height:1.4}
+#lb{position:fixed;inset:0;background:rgba(20,18,16,.96);z-index:100;display:none;align-items:center;justify-content:center;flex-direction:column}
+#lb.on{display:flex}#lb img{max-width:100vw;max-height:84vh;object-fit:contain}
+#lb p{color:#eee;font-size:14px;padding:12px 18px;text-align:center}
+#lb button{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;width:42px;height:42px;font-size:22px;cursor:pointer}
+#lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border-radius:12px;font-size:28px}
+#lb .prev{left:8px;right:auto}#lb .next{right:8px}
 /* 3d */
 #v3d{position:relative;height:calc(100vh - 100px);height:calc(100dvh - 100px);background:#DCDCD6;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -30,36 +52,80 @@ section{display:block}
 .seg button{border:0;background:transparent;font:600 13px var(--body);color:var(--ink);padding:7px 12px;border-radius:999px;cursor:pointer}
 .seg button.on{background:var(--ink);color:#fff}
 .col{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
-#hint{position:absolute;left:50%;top:104px;transform:translateX(-50%);background:rgba(30,26,22,.78);color:#fff;font-size:12.5px;padding:8px 12px;border-radius:12px;text-align:center;line-height:1.45;pointer-events:none;transition:opacity .6s;max-width:88%}
+#hint{position:absolute;left:50%;top:240px;transform:translateX(-50%);background:rgba(30,26,22,.78);color:#fff;font-size:12.5px;padding:8px 12px;border-radius:12px;text-align:center;line-height:1.45;pointer-events:none;transition:opacity .6s;max-width:88%}
 #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:var(--mute);font-size:14px;background:#E3E3DE}
 #load .bar{width:160px;height:4px;background:#D2D1CB;border-radius:4px;overflow:hidden}
 #load .bar i{display:block;height:100%;width:30%;background:var(--acc);animation:ld 1.1s infinite ease-in-out}
 @keyframes ld{0%{transform:translateX(-100%)}100%{transform:translateX(330%)}}
-
+/* specs */
+#proj{padding:16px 16px 40px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.card h3{font-family:var(--display);font-size:15px;font-weight:600;margin-bottom:8px;text-wrap:balance}
+.card ul{list-style:none}.card li{font-size:14px;line-height:1.45;padding:7px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.card li:first-child{border-top:0}
+.sw{flex:none;width:22px;height:22px;border-radius:6px;border:1px solid rgba(0,0,0,.12);margin-top:1px}
+.card p{font-size:14px;line-height:1.5;color:var(--ink)}
+.note{font-size:13px;color:var(--mute);line-height:1.5}
+/* 60px livres embaixo: o selo do Netlify fica no canto direito e nao pode cobrir os botoes */
 #v3d{height:100vh;height:100dvh}
-#load{background:#15171B;color:#B9B6AF}
-@media(max-width:520px){#hint{font-size:11.5px;top:96px;padding:6px 10px;max-width:80%}}
+#chips{bottom:0;padding:26px 12px calc(66px + env(safe-area-inset-bottom));pointer-events:none}
+#rodape{bottom:calc(14px + env(safe-area-inset-bottom));padding:0 12px;display:flex;gap:8px}
+#rodape a{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;font:700 13.5px var(--body);text-decoration:none;background:#127A4B;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+#rodape a.volta{background:rgba(250,250,247,.94);color:var(--ink)}
+.dentro #rodape{display:none}
+.seg button{white-space:nowrap}
+@media(max-width:480px){#rodape a.volta span{display:none}#rodape a{padding:0 13px;font-size:13px}}
+@media(max-width:380px){#rodape{gap:6px;padding:0 8px}#rodape a{padding:0 10px;font-size:12.5px}}
+#load{background:#15171B;color:#B9B6AF}#hint{top:150px}
 </style>
 </head>
 <body>
+
 <main>
+
 <section id="v3d" class="on">
  <canvas id="cv"></canvas>
  <div id="load"><div>Montando a casa em 3D…</div><div class="bar"><i></i></div></div>
  <div class="ov" id="tools">
-  <div class="seg" id="mode"><button data-m="orbit" class="on">Girar</button><button data-m="walk">Andar</button></div>
+  <div class="col" style="align-items:flex-start">
+   <div class="seg" id="mode"><button data-m="orbit" class="on">Girar</button><button data-m="walk">Andar</button></div>
+   <div class="seg" id="painel" aria-label="Painel da TV"><button data-p="ripado" class="on">Ripado</button><button data-p="pedra">Pedra</button></div>
+   <div class="seg" id="piscina" aria-label="Piscina"><button data-w="0">Sem piscina</button><button data-w="1" class="on">Com</button></div>
+  </div>
   <div class="col">
    <div class="seg" id="dn"><button data-d="0">Dia</button><button data-d="1" class="on">Noite</button></div>
    <div class="seg" id="teto"><button data-c="1" class="on">Sem teto</button><button data-c="0">Com teto</button></div>
+   <div class="seg" id="modelo"><button data-g="liso">Teto liso</button><button data-g="recorte" class="on">Com recorte</button></div>
   </div>
  </div>
  <div id="hint">Arraste para girar · Pinça para zoom<br>No modo Andar: toque no chão para ir até lá</div>
  <div class="ov" id="chips"></div>
+ <div class="ov" id="rodape"><a class="volta" href="index.html" aria-label="Voltar ao site">‹<span>&nbsp;Voltar</span></a><a target="_blank" rel="noopener" href="https://wa.me/5547992550482?text=Ol%C3%A1!%20Andei%20pela%20casa%20em%203D%20do%20site%20e%20quero%20ver%20a%20minha.">Quero a minha</a></div>
 </section>
+
 </main>
+<div id="lb"><button class="x" aria-label="Fechar">×</button><button class="nav prev" aria-label="Anterior">‹</button><button class="nav next" aria-label="Próxima">›</button><img alt=""><p></p></div>
 <script>
+const CFG = {};
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+// ---------------------------------------------------------------- tabs + gallery
 let viewer = null;
+function openTab(t){
+  $$('.tabs button').forEach(b=>b.classList.toggle('on', b.dataset.t===t));
+  $$('main section').forEach(s=>s.classList.toggle('on', s.id===t));
+  if(t==='v3d'){ if(!viewer) initViewer(); else viewer.resize(); }
+  try{ localStorage.setItem('casa_luz_tab', t); }catch(e){}
+}
+$$('.tabs button').forEach(b=>b.onclick=()=>openTab(b.dataset.t));
+const figs = $$('figure');
+let lbi = 0;
+function showLB(i){ lbi=(i+figs.length)%figs.length; const f=figs[lbi]; $('#lb img').src=f.querySelector('img').src; $('#lb p').textContent=f.querySelector('figcaption').innerText.replace(/\n/g,' · '); $('#lb').classList.add('on'); }
+figs.forEach((f,i)=>{ f.tabIndex=0; f.onclick=()=>showLB(i); f.onkeydown=e=>{ if(e.key==='Enter') showLB(i); }; });
+$('#lb .x').onclick=()=>$('#lb').classList.remove('on');
+$('#lb .prev').onclick=e=>{e.stopPropagation();showLB(lbi-1)};
+$('#lb .next').onclick=e=>{e.stopPropagation();showLB(lbi+1)};
+$('#lb').onclick=e=>{ if(e.target.id==='lb') $('#lb').classList.remove('on'); };
+
 // ---------------------------------------------------------------- math
 const M4 = {
   persp(fy, a, n, f){ const t=1/Math.tan(fy/2), nf=1/(n-f); return new Float32Array([t/a,0,0,0, 0,t,0,0, 0,0,(f+n)*nf,-1, 0,0,2*f*n*nf,0]); },
@@ -79,8 +145,9 @@ function angLerp(a,b,t){ let d=((b-a+Math.PI*3)%(Math.PI*2))-Math.PI; return a+d
 
 // ---------------------------------------------------------------- data
 function b64bytes(s){ const bin=atob(s); const n=bin.length, u=new Uint8Array(n); for(let i=0;i<n;i++) u[i]=bin.charCodeAt(i); return u; }
-async function decodeData(){
-  const raw = new Uint8Array(await (await fetch('casa/scene.bin')).arrayBuffer());
+async function decodeData(arq){
+  const resp = await fetch(arq); if(!resp.ok) throw new Error('arquivo '+resp.status);
+  const raw = new Uint8Array(await resp.arrayBuffer());
   let buf;
   if (typeof DecompressionStream !== 'undefined'){
     const st = new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'));
@@ -167,11 +234,37 @@ void main(){
     float row=floor(v/C.x); float uu=u+h3(vec3(row,17.,2.))*C.y; float cl=floor(uu/C.y);
     float t=grid(vec2(uu,v), vec2(C.y,C.x), C.z); float var=.82+.30*h3(vec3(row,cl,7.)); float nn=fbm(vec3(u*9.,v*9.,row+cl*.37));
     alb=mix(alb,c2,clamp(h3(vec3(cl,row,13.))*.8,0.,1.)*.6)*var*(.9+.2*nn); alb=mix(alb,c2*.8,t); }
+  else if(tex==17){ vec2 uv=abs(n.y)>.5?p.xz:(abs(n.x)>abs(n.z)?p.zy:p.xy); float t=grid(uv,vec2(C.x),C.y); vec2 id=floor(uv/C.x); alb*=.80+.40*h3(vec3(id,4.)); alb=mix(alb,c2,t*.6);
+    float fundo=clamp((-.11-p.y)/1.3,0.,1.); vec2 w=uv*3.1; w+=.55*vec2(vn(vec3(w*1.1,2.)),vn(vec3(w*1.1,9.)));
+    float a1=abs(vn(vec3(w,3.))-.5), a2=abs(vn(vec3(w*1.7+3.,6.))-.5); float ca=pow(clamp(1.-a1*7.,0.,1.),2.)+.6*pow(clamp(1.-a2*7.,0.,1.),2.);
+    if(p.y<-.11){ alb*=mix(vec3(1.),vec3(.55,.92,.98),fundo); alb*=.88+.55*ca*mix(1.,.35,uNight); } }
+  else if(tex==18){ float px=length(fwidth(p.xz)); float a1=vn(vec3(p.x*130.,2.,p.z*130.)), a2=vn(vec3(p.x*48.,5.,p.z*48.)), a3=fbm(vec3(p.x*2.2,1.,p.z*2.2)), a4=vn(vec3(p.x*9.,3.,p.z*9.)); float f1=clamp(1.3-px*110.,0.,1.), f2=clamp(1.3-px*38.,0.,1.);
+    alb=mix(alb,c2,clamp(.15+.75*a3+.35*(a4-.5),0.,1.)); alb*=1.+(a1-.5)*.95*f1+(a2-.5)*.55*f2+(a4-.5)*.18; }
+  else if(tex==19){ vec2 q=p.xz/C.x, ip=floor(q), f=fract(q); float md=9.,m2=9.; vec2 id=vec2(0.); for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 g=vec2(float(i),float(j)); vec2 o=vec2(h3(vec3(ip+g,2.7)),h3(vec3(ip+g,6.3))); float d=length(g+o-f); if(d<md){ m2=md; md=d; id=ip+g; } else if(d<m2) m2=d; }
+    float px=length(fwidth(q)); vec3 cc=mix(c2,alb,.35+.75*h3(vec3(id,4.4))); alb=cc*mix(.72+.0*md,mix(.35,1.08,smoothstep(.02,.28,m2-md)),clamp(1.25-px*.9,0.,1.)); }
+  else if(tex==15){ vec2 q=vec2(p.z,p.y)/C.x; if(abs(n.z)>.5) q=vec2(p.x+p.z,p.y)/C.x; q*=vec2(.92,1.12); q+=.16*(vec2(vn(vec3(q*1.7,1.)),vn(vec3(q*1.7,7.)))-.5);
+    vec2 ip=floor(q), f=fract(q), mg=vec2(0.), mr=vec2(0.), er=vec2(0.,1.); float md=9.;
+    for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 g=vec2(float(i),float(j)); vec2 o=vec2(h3(vec3(ip+g,1.7)),h3(vec3(ip+g,8.3))); vec2 r=g+o*.94-f; float d=dot(r,r); if(d<md){ md=d; mr=r; mg=g; } }
+    float e=9.; for(int j=-2;j<=2;j++) for(int i=-2;i<=2;i++){ vec2 g=mg+vec2(float(i),float(j)); vec2 o=vec2(h3(vec3(ip+g,1.7)),h3(vec3(ip+g,8.3))); vec2 r=g+o*.94-f; vec2 dr=r-mr; if(dot(dr,dr)>1e-5){ vec2 u=normalize(dr); float d=dot(.5*(mr+r),u); if(d<e){ e=d; er=u; } } }
+    vec2 id=ip+mg; float a1=h3(vec3(id,3.1)), a2=h3(vec3(id,5.9)), a3=h3(vec3(id,9.4)); float px=length(fwidth(q));
+    vec3 cor=mix(alb,c2,a1); cor=mix(cor,vec3(.70,.65,.57),step(.70,a2)*.7); cor*=.84+.26*a3;
+    float t0=fbm(vec3(q*5.,a1*9.)), ty=fbm(vec3(q.x*5.,q.y*5.+.35,a1*9.)), tx=fbm(vec3(q.x*5.+.35,q.y*5.,a1*9.));
+    cor*=.84+.32*t0; float vv=1.-abs(sin((q.x*(a2-.5)+q.y*(a3-.3))*7.+t0*5.)); cor=mix(cor,vec3(.88,.88,.86),pow(vv,26.)*.45*step(.45,a3));
+    vec2 inc=er*(1.-smoothstep(.0,.15,e))*.8+(vec2(a2,a3)-.5)*.75+(vec2(t0-tx,t0-ty))*3.2*clamp(1.4-px*18.,0.,1.);
+    float som=clamp(1.+inc.y*.62+inc.x*.20,.32,1.75); float junta=smoothstep(.006,.034+px,e);
+    alb=mix(vec3(.17,.165,.155),cor*som,junta); }
   else if(tex==7){ float t=grid(p.xz, vec2(C.x), C.y); alb=mix(alb*(.95+.1*fbm(p*5.)),c2,t); }
   vec3 col; float alpha=1.0;
   if(type==4){
     float on = D.w>5.5 ? 1.0 : ((D.w>0.5) ? uNight : 0.0);   // group 6 (RGB) is always on
     col = mix(vec3(.85)*uDayLevel, D.rgb, on);
+  } else if(type==6){
+    vec2 q=p.xz*5.; float e0=.12; float w0=fbm(vec3(q,1.)), wx=fbm(vec3(q+vec2(e0,0.),1.)), wz=fbm(vec3(q+vec2(0.,e0),1.));
+    vec3 nn=normalize(vec3((w0-wx)*.55,1.,(w0-wz)*.55)); vec3 v=normalize(uEye-vW); float fr=.03+.97*pow(1.-max(dot(nn,v),0.),5.);
+    vec3 rf=reflect(-v,nn); float s1=pow(max(dot(rf,normalize(vec3(-.52,.64,-.57))),0.),220.);
+    vec3 ceu=mix(mix(vec3(.75,.85,.95),vec3(.30,.52,.85),clamp(rf.y,0.,1.))*4.2, vec3(.010,.016,.035), uNight);
+    vec3 dentro=mix(alb*vE*.3183099, vec3(.004,.030,.036), uNight); float base=mix(.30,.12,uNight);
+    alpha=clamp(base+fr*.80,0.,.93); col=mix(dentro,ceu,clamp(fr*.8/alpha,0.,1.)); col+=vec3(1.,.95,.85)*s1*30.*(1.-uNight)*step(6.,vE.g);
   } else if(type==2){
     float dn = uNight;
     col = mix(vec3(.62,.70,.72)*uDayLevel*1.6, vec3(.010,.014,.022), dn);
@@ -218,10 +311,19 @@ function mkProg(gl, vs, fs){
 async function initViewer(){
   const cv=$('#cv');
   const gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});
-  if(!gl){ $('#load').innerHTML='<div style="padding:24px;text-align:center">Este navegador não abriu o 3D (WebGL2).<br>As fotos continuam disponíveis na aba Fotos.</div>'; return; }
+  if(!gl){ $('#load').innerHTML='<div style="padding:24px;text-align:center">Este navegador não abriu o 3D (WebGL2).<br>Tente em outro navegador ou celular.</div>'; return; }
   let D;
-  try{ D = await decodeData(); }catch(e){ $('#load').innerHTML='<div style="padding:24px">Não consegui abrir os dados do 3D: '+e.message+'</div>'; return; }
-  const {H, A} = D;
+  try{ D = await decodeData('casa/cena-recorte.bin'); }catch(e){ $('#load').innerHTML='<div style="padding:24px">Não consegui abrir os dados do 3D: '+e.message+'</div>'; return; }
+  let {H, A} = D;
+  H.views.splice(2,0,{id:'tetosala',label:'Teto da sala',mode:'walk',eye:[7.45,1.5,9.3],yaw:Math.PI,pitch:.5,cut:0});
+  H.views.splice(5,0,{id:'tetocoz',label:'Teto da cozinha',mode:'walk',eye:[6.75,1.5,4.75],yaw:-1.75,pitch:.36,cut:0});
+  H.views.splice(1,0,{id:'caminho',label:'Caminho da garagem',mode:'walk',eye:[1.0,1.65,7.7],yaw:Math.PI,pitch:-.22,cut:0});
+  H.views.splice(1,0,{id:'jardim',label:'Jardim',mode:'walk',eye:[2.0,1.7,-4.9],yaw:2.15,pitch:-.10,cut:0});
+  H.views.splice(1,0,{id:'piscina',label:'Piscina',mode:'walk',eye:[1.75,1.85,-9.55],yaw:.93,pitch:-.20,cut:0},{id:'piscinacima',label:'Piscina de cima',mode:'orbit',tgt:[6.6,0,-6.3],dist:12,yaw:.62,pitch:1.0,cut:0},{id:'piscinafesta',label:'Piscina vista da festa',mode:'walk',eye:[4.6,1.55,-2.6],yaw:2.95,pitch:-.20,cut:0});
+  H.views.splice(1,0,{id:'painel',label:'Painel da TV',mode:'walk',eye:[8.55,1.5,7.6],yaw:-1.72,pitch:.02,cut:0});
+  const depois=(id,v)=>H.views.splice(H.views.findIndex(x=>x.id===id)+1,0,v);
+  depois('suite',{id:'tetosuite',label:'Teto da suíte',mode:'walk',eye:[9.3,1.45,3.0],yaw:2.25,pitch:.42,cut:0});
+  depois('quarto',{id:'tetoquarto',label:'Teto do gamer',mode:'walk',eye:[12.0,1.45,6.0],yaw:-.75,pitch:.42,cut:0});
   const prog=mkProg(gl,VS,FS), pick=mkProg(gl,VS,PICK_FS);
   const vao=gl.createVertexArray(); gl.bindVertexArray(vao);
   function attr(i, arr, size, type, normd){ const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i,size,type,normd,0,0); }
@@ -233,6 +335,21 @@ async function initViewer(){
   const mt=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,mt);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,4,H.nmat,0,gl.RGBA,gl.FLOAT,A.mats);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  const prontos={recorte:D}; let modelo='recorte', bufs=[ib];
+  function carrega(d){ d.H.views=H.views; H=d.H; A=d.A; R=H.ranges; gl.bindVertexArray(vao);
+    bufs.forEach(b=>gl.deleteBuffer(b)); bufs=[];
+    [[A.pos,3,gl.SHORT,true],[A.mat,1,gl.UNSIGNED_BYTE,false],[A.ed,3,gl.UNSIGNED_SHORT,true],[A.en,3,gl.UNSIGNED_SHORT,true]].forEach(([arr,n,t,norm],i)=>{ const b=gl.createBuffer(); bufs.push(b); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i,n,t,norm,0,0); });
+    const e=gl.createBuffer(); bufs.push(e); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,A.idx,gl.STATIC_DRAW);
+    gl.bindTexture(gl.TEXTURE_2D,mt); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,4,H.nmat,0,gl.RGBA,gl.FLOAT,A.mats); st.dirty=true; }
+  async function escolhe(m){ if(m===modelo) return; const bs=$$('#modelo button'), bt=bs.find(b=>b.dataset.g===m), nome=bt.textContent;
+    try{ if(!prontos[m]){ bt.textContent='Carregando…'; bs.forEach(b=>b.disabled=true); prontos[m]=await decodeData('casa/cena-'+m+'.bin'); }
+      carrega(prontos[m]); modelo=m; bs.forEach(b=>b.classList.toggle('on',b.dataset.g===m)); }
+    catch(e){ const h=$('#hint'); h.textContent='Não consegui abrir essa opção de teto. Tente de novo.'; h.style.opacity=1; setTimeout(()=>{h.style.opacity=0},6000); }
+    finally{ bt.textContent=nome; bs.forEach(b=>b.disabled=false); } }
+  $$('#modelo button').forEach(b=>b.onclick=()=>escolhe(b.dataset.g));
+  $$('#piscina button').forEach(b=>b.onclick=()=>{ st.piscina=+b.dataset.w; $$('#piscina button').forEach(x=>x.classList.toggle('on',x===b)); st.dirty=true; });
+  const trocaPainel=m=>{ st.painel=m; $$('#painel button').forEach(b=>b.classList.toggle('on',b.dataset.p===m)); st.dirty=true; };
+  $$('#painel button').forEach(b=>b.onclick=()=>trocaPainel(b.dataset.p));
   // pick framebuffer
   const pfb=gl.createFramebuffer(), ptex=gl.createTexture(), prb=gl.createRenderbuffer();
   let pw=0, ph=0;
@@ -242,10 +359,10 @@ async function initViewer(){
     gl.bindFramebuffer(gl.FRAMEBUFFER,pfb); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,ptex,0);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,prb); gl.bindFramebuffer(gl.FRAMEBUFFER,null); }
 
-  const st = { mode:'orbit', night:1, nightT:1, cut:1, tgt:[7,0.8,5], dist:18, yaw:3.6, pitch:0.85, eye:[7.45,1.55,9.2], wyaw:Math.PI, wpitch:-0.05, fov:60, anim:null, dirty:true };
-  const R = H.ranges; // [opaqueMain, opaqueCeil, transparent] as [start,count]
+  const st = { mode:'orbit', painel:'ripado', piscina:1, night:1, nightT:1, cut:1, tgt:[7,0.8,5], dist:18, yaw:3.6, pitch:0.85, eye:[7.45,1.55,9.2], wyaw:Math.PI, wpitch:-0.05, fov:60, anim:null, dirty:true };
+  let R = H.ranges; // [opaqueMain, opaqueCeil, transparent] as [start,count]
   let W=1, Hh=1, dpr=1;
-  function resize(){ dpr=Math.min(window.devicePixelRatio||1, 3); const r=cv.getBoundingClientRect(); W=Math.max(1,Math.round(r.width*dpr)); Hh=Math.max(1,Math.round(r.height*dpr)); cv.width=W; cv.height=Hh; st.dirty=true; }
+  function resize(){ dpr=Math.min(window.devicePixelRatio||1, 2); const r=cv.getBoundingClientRect(); W=Math.max(1,Math.round(r.width*dpr)); Hh=Math.max(1,Math.round(r.height*dpr)); cv.width=W; cv.height=Hh; st.dirty=true; }
   window.addEventListener('resize', resize); resize();
 
   function camera(){
@@ -253,7 +370,7 @@ async function initViewer(){
     if(st.mode==='orbit'){ const cp=Math.cos(st.pitch); eye=[st.tgt[0]+st.dist*cp*Math.sin(st.yaw), st.tgt[1]+st.dist*Math.sin(st.pitch), st.tgt[2]+st.dist*cp*Math.cos(st.yaw)]; tgt=st.tgt; }
     else { const cp=Math.cos(st.wpitch); eye=st.eye; tgt=[eye[0]+Math.sin(st.wyaw)*cp, eye[1]+Math.sin(st.wpitch), eye[2]+Math.cos(st.wyaw)*cp]; }
     const asp=W/Hh; let fov = st.mode==='orbit'? 50 : st.fov;
-    if(st.mode==='walk' && asp<1.2){ const need=2*Math.atan(Math.tan(24*Math.PI/180)/asp)*180/Math.PI; fov=Math.min(68,Math.max(fov*0.85,need*(st.fov/60))); }
+    if(st.mode==='walk' && asp<1.2){ const need=2*Math.atan(Math.tan(32*Math.PI/180)/asp)*180/Math.PI; fov=Math.min(88,Math.max(fov,need*(st.fov/60))); }
     const P=M4.persp(fov*Math.PI/180, W/Hh, st.mode==='orbit'?0.2:0.04, 300), Vw=M4.look(eye,tgt,[0,1,0]);
     return {eye, tgt, VP:M4.mul(P,Vw), fov};
   }
@@ -265,12 +382,13 @@ async function initViewer(){
     const u=pr.u; gl.useProgram(pr.p);
     gl.uniformMatrix4fv(u.uVP,false,cam.VP); gl.uniform3fv(u.uBMin,H.bmin); gl.uniform3fv(u.uBSize,H.bsize);
     gl.uniform1f(u.uNight, st.nightT); if(u.uEye) gl.uniform3fv(u.uEye, cam.eye);
-    if(u.uExp){ const ob = lerp(H.orbitDay, 1.0, st.nightT);
+    if(u.uExp){ const ob = lerp(H.orbitDay*(st.cut?1:.13), 1.0, st.nightT);
       const e = st.mode==='orbit' ? ob*Math.exp(lerp(Math.log(H.expDay),Math.log(H.expNight),st.nightT)) : (st.expCur || walkExp(cam.eye));
       gl.uniform1f(u.uExp, e); gl.uniform1f(u.uDayLevel, lerp(H.dayLevel, H.nightLevel, st.nightT)); gl.uniform1i(u.uMat,0); }
   }
   function drawRanges(pass){
-    const list = pass===0 ? (st.cut? [R[0]] : [R[0],R[1]]) : (st.cut? [R[2]] : [R[2],R[3]]);
+    const list = pass===0 ? (st.cut? [R[0],R[1],H.paineis[st.painel]] : [R[0],R[1],R[2],H.paineis[st.painel]]) : [R[3]];
+    list.push(pass===0 ? H.piscina[st.piscina?'com':'sem'] : (st.piscina ? H.piscina.agua : [0,0]));
     for(const [s,c] of list) if(c>0) gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_INT,s*4);
   }
   function render(){
@@ -383,17 +501,19 @@ async function initViewer(){
   setInterval(()=>{ if(st.mode!=='walk') return; let f=(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0), s=(keys['d']?1:0)-(keys['a']?1:0);
     if(keys['arrowleft']) {st.wyaw+=0.04; st.dirty=true;} if(keys['arrowright']) {st.wyaw-=0.04; st.dirty=true;}
     if(f||s){ const v=0.06; st.eye=[st.eye[0]+(Math.sin(st.wyaw)*f-Math.cos(st.wyaw)*s)*v,1.55,st.eye[2]+(Math.cos(st.wyaw)*f+Math.sin(st.wyaw)*s)*v]; st.dirty=true; } },16);
-  let hintT=setTimeout(hideHint,5000);
+  let hintT=setTimeout(hideHint,7000);
   function hideHint(){ const h=$('#hint'); if(h) h.style.opacity=0; }
 
   $('#load').style.display='none';
-  go(H.views[0]);
+  const pedido=new URLSearchParams(location.search).get('v');
+  go(H.views.find(v=>v.id===pedido)||H.views[0]);
   requestAnimationFrame(loop);
   viewer={resize, st, render:()=>{st.dirty=true;}};
-  window.__viewer = viewer;
+  window.__viewer = viewer; viewer.go = id=>go(H.views.find(v=>v.id===id)); viewer.frame = render; viewer.modelo = escolhe; viewer.painel = trocaPainel;
 }
-
-initViewer();
+let saved=null; try{ saved=localStorage.getItem('casa_tab'); }catch(e){}
+if(window.self!==window.top) document.documentElement.classList.add('dentro');
+openTab('v3d');
 </script>
 </body>
 </html>
