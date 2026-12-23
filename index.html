@@ -61,6 +61,7 @@ header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 9
 .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .cap{font-size:14px;color:var(--mute);margin-top:10px}.cap a{color:var(--acc);font-weight:700}
 .stage img,.stage iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;display:block}
+.stage img{opacity:0;transition:opacity .6s ease}.stage img.on{opacity:1}
 .stage .capa{position:absolute;inset:0;border:0;padding:0;width:100%;cursor:pointer;background:none;color:#fff;text-align:left;font:600 15px Manrope,sans-serif}
 .stage .capa span{position:absolute;left:0;right:0;bottom:0;padding:90px 22px 22px;background:linear-gradient(transparent,rgba(8,10,16,.88));display:grid;gap:12px;justify-items:start}
 .stage .capa b{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:999px;background:#2350E6;font-size:17px}
@@ -87,7 +88,7 @@ header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 9
 footer{padding-bottom:110px!important}
 /* vitrine do projeto real */
 .show{position:relative;margin:0 auto;max-width:1040px;aspect-ratio:16/10;border-radius:22px;overflow:hidden;background:#15171B;touch-action:pan-y}
-.show img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
+.show img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}
 .show img.on{opacity:1}
 .show figcaption{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:40px 18px 16px;background:linear-gradient(transparent,rgba(10,10,12,.78));color:#fff;font:700 18px 'Familjen Grotesk',sans-serif}
 .show figcaption small{display:block;font:500 14px Manrope,sans-serif;opacity:.85;margin-top:2px}
@@ -173,7 +174,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   <div class="ctas"><a class="btn zap" href="#pedido">Quero ver a minha casa</a><a class="btn ghost" href="#como">Como funciona</a></div>
  </div>
  <div>
-  <div class="stage" id="stage"><img src="fotos/piscina-noite.jpg" alt="Casa em 3D à noite, com piscina iluminada e área de festa" width="1200" height="800" fetchpriority="high"><button class="capa" id="entrar" type="button"><span><b>Entrar na casa em 3D</b></span></button></div>
+  <div class="stage" id="stage"><img class="on" src="fotos/02-sala-noite.jpg" alt="Sala da casa em 3D à noite, com as luzes acesas" fetchpriority="high"><button class="capa" id="entrar" type="button"><span><b>Entrar na casa em 3D</b></span></button></div>
   <p class="cap">Projeto real · casa de 110 m² com área de festa e piscina. Troque o painel e o teto, ou toque em "Andar" para caminhar dentro. <a href="casa3d.html" target="_blank" rel="noopener">Abrir em tela cheia</a></p>
  </div>
 </div></section>
@@ -350,13 +351,36 @@ drawAll(); const sro = new ResizeObserver(drawAll); sro.observe($('sws'));
 
 const zp = $('zapParc'); zp.href = waLink('Olá! Trabalho com projetos de casas e quero saber da parceria com a Planta Viva 3D.'); zp.target = '_blank'; zp.rel = 'noopener';
 
+/* ===== Fotos do site, nesta ordem: usadas no topo (celular) e na vitrine ===== */
+const SLIDES = [
+  ['fotos/02-sala-noite.jpg','Sala olhando para o jantar · noite','LED no cortineiro, spots e pendente sobre a mesa','sala'],
+  ['fotos/piscina-noite.jpg','Piscina à noite','14 mil litros, deck amadeirado e luz dentro da água','piscina'],
+  ['fotos/01-area-festa-noite.jpg','Área de festa à noite','40 m² cobertos na saída da cozinha, com churrasqueira e mesa para 10','gourmet'],
+  ['fotos/jardim-noite.jpg','Piscina vista da área de festa','Palmeiras, canteiros e grama japonesa','piscinafesta'],
+  ['fotos/03-jantar-noite.jpg','Jantar olhando para a sala · noite','Janelão do piso ao teto com cortina de voil','jantar'],
+  ['fotos/piscina-dia.jpg','Piscina · dia','A mesma vista com a luz do sol','piscina'],
+  ['fotos/04-parede-tv-noite.jpg','Parede da TV · noite','Painel ripado do piso ao teto e rack suspenso','painel']
+];
+const TROCA = 2000; // tempo de cada foto, em milissegundos
+
 /* ===== 3D: no computador abre sozinho; no celular so quando a pessoa toca, em tela cheia ===== */
 const abre3d = () => {
-  const f = document.createElement('iframe'); f.src = 'casa3d.html?v=piscina'; f.title = 'Projeto real em 3D: casa de 110 m² navegável'; f.allow = 'fullscreen';
+  const f = document.createElement('iframe'); f.src = 'casa3d.html?v=sala'; f.title = 'Projeto real em 3D: casa de 110 m² navegável'; f.allow = 'fullscreen';
   $('stage').replaceChildren(f);
 };
 if (innerWidth >= 860) abre3d();
-else $('entrar').addEventListener('click', () => { location.href = 'casa3d.html?v=piscina'; });
+else {
+  const st = $('stage'), fs = [st.querySelector('img')]; let n = 0;
+  $('entrar').addEventListener('click', () => { location.href = 'casa3d.html?v=' + SLIDES[n][3]; });
+  fs[0].classList.add('on');
+  addEventListener('load', () => {
+    SLIDES.slice(1).forEach(([src, t]) => { const im = new Image(); im.src = src; im.alt = t; st.insertBefore(im, $('entrar')); fs.push(im); });
+    setInterval(() => {
+      const p = (n + 1) % SLIDES.length; if (!fs[p].complete) return; // so troca quando a proxima ja carregou
+      n = p; fs.forEach((im, k) => im.classList.toggle('on', k === n));
+    }, TROCA);
+  });
+}
 
 /* ===== Comparar ===== */
 const PARES = [
@@ -382,18 +406,8 @@ const flo = document.querySelector('.float');
 const updFloat = () => { const hero = $('stage').getBoundingClientRect().bottom, ped = $('pedido').getBoundingClientRect(); flo.classList.toggle('show', hero < 0 && !(ped.top < innerHeight && ped.bottom > 0)); };
 addEventListener('scroll', updFloat, {passive: true}); updFloat();
 
-/* ===== Vitrine do projeto real: troca a cada 3 s ===== */
-const SLIDES = [
-  ['fotos/piscina-noite.jpg','Piscina à noite','14 mil litros, deck amadeirado e luz dentro da água','piscina'],
-  ['fotos/jardim-noite.jpg','Piscina vista da área de festa','Palmeiras, canteiros e grama japonesa','piscinafesta'],
-  ['fotos/piscina-dia.jpg','Piscina · dia','A mesma vista com a luz do sol','piscina'],
-  ['fotos/01-area-festa-noite.jpg','Área de festa à noite','40 m² cobertos na saída da cozinha, com churrasqueira e mesa para 10','gourmet'],
-  ['fotos/02-sala-noite.jpg','Sala olhando para o jantar · noite','LED no cortineiro, spots e pendente sobre a mesa','sala'],
-  ['fotos/03-jantar-noite.jpg','Jantar olhando para a sala · noite','Janelão do piso ao teto com cortina de voil','jantar'],
-  ['fotos/04-parede-tv-noite.jpg','Parede da TV · noite','Painel ripado do piso ao teto e rack suspenso','painel'],
-  ['fotos/05-sala-dia.jpg','Sala · dia','Painel ripado em freijó e sofá off-white','sala'],
-  ['fotos/06-jantar-dia.jpg','Jantar · dia','Mesa oval para 6 e pé-direito alto','jantar']
-];
+/* ===== Vitrine do projeto real: troca a cada 2 s ===== */
+
 const show = $('show'), cap = $('showcap'), dots = $('dots');
 SLIDES.forEach(([src, t], i) => { const im = new Image(); im.src = src; im.alt = t; im.loading = i ? 'lazy' : 'eager'; im.decoding = 'async'; show.insertBefore(im, cap); });
 const imgs = [...show.querySelectorAll('img')];
@@ -406,7 +420,7 @@ const go = i => {
   cap.innerHTML = ''; cap.append(SLIDES[cur][1]); const sm = document.createElement('small'); sm.textContent = SLIDES[cur][2]; cap.append(sm);
   const ir = document.createElement('a'); ir.href = 'casa3d.html?v=' + SLIDES[cur][3]; ir.textContent = 'Entrar aqui em 3D'; cap.append(ir);
 };
-const restart = () => { clearInterval(timer); timer = setInterval(() => go(cur + 1), 3000); };
+const restart = () => { clearInterval(timer); timer = setInterval(() => go(cur + 1), TROCA); };
 show.querySelector('.prev').addEventListener('click', () => { go(cur - 1); restart(); });
 show.querySelector('.next').addEventListener('click', () => { go(cur + 1); restart(); });
 dots.addEventListener('click', e => { const i = [...dots.children].indexOf(e.target); if (i >= 0) { go(i); restart(); } });
